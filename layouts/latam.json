@@ -1,0 +1,227 @@
+{
+  "name": "Latinoamericano (latam)",
+  "split": 3,
+  "groups": [
+    {
+      "name": "AGRUPAR",
+      "symbols": [
+        {
+          "label": "(",
+          "hint": "Shift + 8"
+        },
+        {
+          "label": ")",
+          "hint": "Shift + 9"
+        },
+        {
+          "label": "[",
+          "hint": "Shift + {"
+        },
+        {
+          "label": "]",
+          "hint": "Shift + }"
+        },
+        {
+          "label": "{",
+          "hint": "Tecla {  (junto a la Ñ)"
+        },
+        {
+          "label": "}",
+          "hint": "Tecla }  (junto al Enter)"
+        },
+        {
+          "label": "<",
+          "hint": "Tecla <  (junto a la Z)"
+        },
+        {
+          "label": ">",
+          "hint": "Shift + <"
+        }
+      ]
+    },
+    {
+      "name": "SHELL",
+      "symbols": [
+        {
+          "label": "|",
+          "hint": "Tecla |  (izquierda del 1)"
+        },
+        {
+          "label": "&",
+          "hint": "Shift + 6"
+        },
+        {
+          "label": ";",
+          "hint": "Shift + ,"
+        },
+        {
+          "label": "!",
+          "hint": "Shift + 1"
+        },
+        {
+          "label": "$",
+          "hint": "Shift + 4"
+        },
+        {
+          "label": "#",
+          "hint": "Shift + 3"
+        },
+        {
+          "label": "*",
+          "hint": "Shift + +"
+        },
+        {
+          "label": "?",
+          "hint": "Shift + '"
+        },
+        {
+          "label": "&&",
+          "hint": "Shift + 6, dos veces",
+          "insert": " && "
+        },
+        {
+          "label": "||",
+          "hint": "Tecla |, dos veces",
+          "insert": " || "
+        },
+        {
+          "label": "2>&1",
+          "hint": "Redirige los errores a la salida",
+          "insert": " 2>&1"
+        }
+      ]
+    },
+    {
+      "name": "RUTAS",
+      "symbols": [
+        {
+          "label": "~",
+          "hint": "AltGr + 4   (o AltGr + +)"
+        },
+        {
+          "label": "/",
+          "hint": "Shift + 7"
+        },
+        {
+          "label": "\\",
+          "hint": "AltGr + '   (o AltGr + <)"
+        },
+        {
+          "label": ".",
+          "hint": "Tecla ."
+        },
+        {
+          "label": "..",
+          "hint": "Subir una carpeta",
+          "insert": "../"
+        },
+        {
+          "label": "_",
+          "hint": "Shift + -"
+        },
+        {
+          "label": "-",
+          "hint": "Tecla -"
+        },
+        {
+          "label": ":",
+          "hint": "Shift + ."
+        }
+      ]
+    },
+    {
+      "name": "TEXTO",
+      "symbols": [
+        {
+          "label": "'",
+          "hint": "Tecla '  (junto al 0)"
+        },
+        {
+          "label": "\"",
+          "hint": "Shift + 2"
+        },
+        {
+          "label": "`",
+          "hint": "AltGr + }  y luego Espacio"
+        },
+        {
+          "label": "^",
+          "hint": "AltGr + {  y luego Espacio"
+        },
+        {
+          "label": "@",
+          "hint": "AltGr + Q"
+        },
+        {
+          "label": "%",
+          "hint": "Shift + 5"
+        },
+        {
+          "label": "=",
+          "hint": "Shift + 0"
+        },
+        {
+          "label": "+",
+          "hint": "Tecla +"
+        }
+      ]
+    },
+    {
+      "name": "ESPAÑOL",
+      "symbols": [
+        {
+          "label": "ñ",
+          "hint": "Tecla Ñ"
+        },
+        {
+          "label": "á",
+          "hint": "´ y luego A"
+        },
+        {
+          "label": "é",
+          "hint": "´ y luego E"
+        },
+        {
+          "label": "í",
+          "hint": "´ y luego I"
+        },
+        {
+          "label": "ó",
+          "hint": "´ y luego O"
+        },
+        {
+          "label": "ú",
+          "hint": "´ y luego U"
+        },
+        {
+          "label": "ü",
+          "hint": "Shift + ´  y luego U"
+        },
+        {
+          "label": "¿",
+          "hint": "Tecla ¿  (junto al ')"
+        },
+        {
+          "label": "¡",
+          "hint": "Shift + ¿"
+        },
+        {
+          "label": "°",
+          "hint": "Shift + |"
+        },
+        {
+          "label": "¬",
+          "hint": "AltGr + |"
+        },
+        {
+          "label": "€",
+          "hint": "AltGr + E"
+        },
+        {
+          "label": "·",
+          "hint": "AltGr + 3"
+        }
+      ]
+    }
+  ]
+}

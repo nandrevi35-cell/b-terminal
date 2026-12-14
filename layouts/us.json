@@ -1,0 +1,227 @@
+{
+  "name": "English (US)",
+  "split": 3,
+  "groups": [
+    {
+      "name": "GROUP",
+      "symbols": [
+        {
+          "label": "(",
+          "hint": "Shift + 9"
+        },
+        {
+          "label": ")",
+          "hint": "Shift + 0"
+        },
+        {
+          "label": "[",
+          "hint": "[ key"
+        },
+        {
+          "label": "]",
+          "hint": "] key"
+        },
+        {
+          "label": "{",
+          "hint": "Shift + ["
+        },
+        {
+          "label": "}",
+          "hint": "Shift + ]"
+        },
+        {
+          "label": "<",
+          "hint": "Shift + ,"
+        },
+        {
+          "label": ">",
+          "hint": "Shift + ."
+        }
+      ]
+    },
+    {
+      "name": "SHELL",
+      "symbols": [
+        {
+          "label": "|",
+          "hint": "Shift + \\"
+        },
+        {
+          "label": "&",
+          "hint": "Shift + 7"
+        },
+        {
+          "label": ";",
+          "hint": "; key"
+        },
+        {
+          "label": "!",
+          "hint": "Shift + 1"
+        },
+        {
+          "label": "$",
+          "hint": "Shift + 4"
+        },
+        {
+          "label": "#",
+          "hint": "Shift + 3"
+        },
+        {
+          "label": "*",
+          "hint": "Shift + 8"
+        },
+        {
+          "label": "?",
+          "hint": "Shift + /"
+        },
+        {
+          "label": "&&",
+          "hint": "Shift + 7, twice",
+          "insert": " && "
+        },
+        {
+          "label": "||",
+          "hint": "Shift + \\, twice",
+          "insert": " || "
+        },
+        {
+          "label": "2>&1",
+          "hint": "Redirect errors to output",
+          "insert": " 2>&1"
+        }
+      ]
+    },
+    {
+      "name": "PATHS",
+      "symbols": [
+        {
+          "label": "~",
+          "hint": "Shift + `"
+        },
+        {
+          "label": "/",
+          "hint": "/ key"
+        },
+        {
+          "label": "\\",
+          "hint": "\\ key"
+        },
+        {
+          "label": ".",
+          "hint": ". key"
+        },
+        {
+          "label": "..",
+          "hint": "Parent folder",
+          "insert": "../"
+        },
+        {
+          "label": "_",
+          "hint": "Shift + -"
+        },
+        {
+          "label": "-",
+          "hint": "- key"
+        },
+        {
+          "label": ":",
+          "hint": "Shift + ;"
+        }
+      ]
+    },
+    {
+      "name": "TEXT",
+      "symbols": [
+        {
+          "label": "'",
+          "hint": "' key"
+        },
+        {
+          "label": "\"",
+          "hint": "Shift + '"
+        },
+        {
+          "label": "`",
+          "hint": "` key"
+        },
+        {
+          "label": "^",
+          "hint": "Shift + 6"
+        },
+        {
+          "label": "@",
+          "hint": "Shift + 2"
+        },
+        {
+          "label": "%",
+          "hint": "Shift + 5"
+        },
+        {
+          "label": "=",
+          "hint": "= key"
+        },
+        {
+          "label": "+",
+          "hint": "Shift + ="
+        }
+      ]
+    },
+    {
+      "name": "UNICODE",
+      "symbols": [
+        {
+          "label": "á",
+          "hint": "Not on a US keyboard"
+        },
+        {
+          "label": "é",
+          "hint": "Not on a US keyboard"
+        },
+        {
+          "label": "í",
+          "hint": "Not on a US keyboard"
+        },
+        {
+          "label": "ó",
+          "hint": "Not on a US keyboard"
+        },
+        {
+          "label": "ú",
+          "hint": "Not on a US keyboard"
+        },
+        {
+          "label": "ñ",
+          "hint": "Not on a US keyboard"
+        },
+        {
+          "label": "ü",
+          "hint": "Not on a US keyboard"
+        },
+        {
+          "label": "¿",
+          "hint": "Not on a US keyboard"
+        },
+        {
+          "label": "¡",
+          "hint": "Not on a US keyboard"
+        },
+        {
+          "label": "°",
+          "hint": "Not on a US keyboard"
+        },
+        {
+          "label": "€",
+          "hint": "Not on a US keyboard"
+        },
+        {
+          "label": "→",
+          "hint": "Not on a US keyboard"
+        },
+        {
+          "label": "✓",
+          "hint": "Not on a US keyboard"
+        }
+      ]
+    }
+  ]
+}

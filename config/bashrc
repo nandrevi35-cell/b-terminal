@@ -1,0 +1,70 @@
+# eclipse-terminal — prompt y ajustes de bash
+[[ $- != *i* ]] && return
+
+# --- historial y comodidad
+HISTSIZE=20000; HISTFILESIZE=50000; HISTCONTROL=ignoreboth:erasedups
+shopt -s histappend checkwinsize autocd cdspell globstar 2>/dev/null
+[[ -r /usr/share/bash-completion/bash_completion ]] && . /usr/share/bash-completion/bash_completion
+bind 'set completion-ignore-case on' 2>/dev/null
+bind 'set show-all-if-ambiguous on' 2>/dev/null
+bind 'set colored-stats on' 2>/dev/null
+bind '"\e[A": history-search-backward' 2>/dev/null
+bind '"\e[B": history-search-forward' 2>/dev/null
+command -v fzf >/dev/null && eval "$(fzf --bash 2>/dev/null)"
+export FZF_DEFAULT_OPTS='--color=bg+:#3a1416,fg:#cfc3ae,fg+:#f6ecdc,hl:#d6252e,hl+:#e83a42,prompt:#d6252e,pointer:#d6252e,marker:#e08a2c,info:#928679,border:#4a3f3c'
+
+# --- alias
+if command -v eza >/dev/null; then
+  alias ls='eza --icons --group-directories-first'
+  alias ll='eza -lh --icons --group-directories-first --git'
+  alias la='eza -lha --icons --group-directories-first --git'
+  alias tree='eza --tree --icons'
+else
+  alias ls='ls --color=auto'; alias ll='ls -lh'; alias la='ls -lha'
+fi
+alias grep='grep --color=auto'
+command -v bat >/dev/null && alias cat='bat --paging=never --style=plain'
+alias ..='cd ..'; alias ...='cd ../..'
+
+# --- prompt
+[[ -r ~/.config/eclipse-terminal/env ]] && . ~/.config/eclipse-terminal/env
+__bz_name="${ECLIPSE_PROMPT_NAME:-$USER}"
+__bz_c() { printf '\[\e[38;2;%sm\]' "$1"; }
+__bz_crim=$(__bz_c "214;37;46"); __bz_emb=$(__bz_c "217;119;58")
+__bz_bone=$(__bz_c "230;220;203"); __bz_ash=$(__bz_c "110;98;90"); __bz_r='\[\e[0m\]'
+__bz_t0=0
+__bz_preexec() { [[ -z $__bz_t0 || $__bz_t0 == 0 ]] && __bz_t0=$SECONDS; }
+trap '__bz_preexec' DEBUG
+__bz_prompt() {
+  local st=$? dur=$(( SECONDS - ${__bz_t0:-$SECONDS} )); __bz_t0=0
+  local dir=${PWD/#$HOME/\~} branch="" vis
+  if git rev-parse --is-inside-work-tree &>/dev/null; then
+    local b; b=$(git symbolic-ref --short HEAD 2>/dev/null || git rev-parse --short HEAD 2>/dev/null)
+    [[ -n $(git status --porcelain 2>/dev/null | head -1) ]] && b+=" ✦"
+    branch=" ─ ${b}"
+  fi
+  local right="$(date +%H:%M)"; (( dur >= 3 )) && right="${dur}s  ${right}"
+  vis="┌─⚔ ${__bz_name} en ${dir}${branch}"
+  local pad=$(( COLUMNS - ${#vis} - ${#right} - 1 )); (( pad < 1 )) && pad=1
+  local l1="${__bz_ash}┌─${__bz_crim}⚔ ${__bz_bone}${__bz_name}${__bz_ash} en ${__bz_crim}${dir}"
+  [[ -n $branch ]] && l1+="${__bz_ash} ─${__bz_emb}${branch# ─}"
+  l1+="$(printf '%*s' $pad '')${__bz_ash}${right}${__bz_r}"
+  if (( st != 0 )); then PS1="\n${l1}\n${__bz_ash}└─${__bz_crim}✗ ${st} ❯ ${__bz_r}"
+  else PS1="\n${l1}\n${__bz_ash}└─${__bz_crim}❯ ${__bz_r}"; fi
+  declare -F __vte_osc7 >/dev/null && __vte_osc7   # directorio actual para pestañas nuevas
+  printf '\e]0;⚔ %s\a' "$dir"
+}
+unset PROMPT_COMMAND; PROMPT_COMMAND=(__bz_prompt)
+PS2="${__bz_ash}  ┆ ${__bz_r}"
+
+# --- colores de ls/less
+export LESS_TERMCAP_md=$'\e[1;38;2;214;37;46m' LESS_TERMCAP_me=$'\e[0m'
+export LESS_TERMCAP_us=$'\e[4;38;2;217;119;58m' LESS_TERMCAP_ue=$'\e[0m'
+
+# --- bienvenida (solo al abrir Eclipse Terminal)
+if [[ -n $ECLIPSE_TERM_WELCOME ]]; then
+  unset ECLIPSE_TERM_WELCOME
+  if command -v fastfetch >/dev/null && [[ ${ECLIPSE_FASTFETCH:-1} == 1 ]]; then
+    fastfetch -c ~/.config/eclipse-terminal/fastfetch.jsonc
+  fi
+fi
