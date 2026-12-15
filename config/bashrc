@@ -7,6 +7,12 @@ shopt -s histappend checkwinsize autocd cdspell globstar 2>/dev/null
 [[ -r /usr/share/bash-completion/bash_completion ]] && . /usr/share/bash-completion/bash_completion
 bind 'set completion-ignore-case on' 2>/dev/null
 bind 'set show-all-if-ambiguous on' 2>/dev/null
+# Tab recorre las opciones en la misma línea (como fish); Shift+Tab retrocede
+bind 'TAB: menu-complete' 2>/dev/null
+bind '"\e[Z": menu-complete-backward' 2>/dev/null
+bind 'set menu-complete-display-prefix on' 2>/dev/null
+bind 'set colored-completion-prefix on' 2>/dev/null
+bind 'set mark-symlinked-directories on' 2>/dev/null
 bind 'set colored-stats on' 2>/dev/null
 bind '"\e[A": history-search-backward' 2>/dev/null
 bind '"\e[B": history-search-forward' 2>/dev/null
