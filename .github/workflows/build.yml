@@ -1,0 +1,43 @@
+name: Compilar e instalar
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: "Ubuntu 24.04 (KDE 5)", image: "ubuntu:24.04" }
+          - { name: "Ubuntu 26.04 (KDE 6)", image: "ubuntu:26.04" }
+          - { name: "Arch Linux (base de CachyOS)", image: "archlinux:latest" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar dependencias (igual que en el README)
+        run: |
+          if command -v pacman >/dev/null; then pacman -Syu --noconfirm; fi
+          ./scripts/instalar-dependencias.sh -y
+      - name: Instalar b-terminal
+        env: { QT_QPA_PLATFORM: offscreen }
+        run: |
+          useradd -m prueba
+          cp -r . /home/prueba/b-terminal && chown -R prueba /home/prueba/b-terminal
+          su prueba -c 'cd ~/b-terminal && QT_QPA_PLATFORM=offscreen ./install.sh --set-default'
+      - name: Comprobar instalación
+        run: |
+          su prueba -c 'QT_QPA_PLATFORM=offscreen ~/.local/bin/b-terminal --check'
+          # Abre la terminal de verdad (sin pantalla) 6 s: debe seguir viva (código 124 = la cortó el timeout)
+          set +e; su prueba -c 'cd ~ && QT_QPA_PLATFORM=offscreen timeout 6 ~/.local/bin/b-terminal'; c=$?; set -e
+          echo "código de salida: $c"; test "$c" = 124
+          su prueba -c 'test -f ~/.local/share/applications/b-terminal.desktop && test -f ~/.config/b-terminal/symbols.json && grep -q b-terminal ~/.bashrc'
+          su prueba -c 'TERM_PROGRAM=b-terminal bash -ic "bind -P | grep -q \"menu-complete can be found\"" && echo "✓ autocompletado activo"'
+      - name: Desinstalar
+        run: |
+          su prueba -c 'cd ~/b-terminal && ./uninstall.sh'
+          su prueba -c '! test -e ~/.local/bin/b-terminal && ! grep -q b-terminal ~/.bashrc'

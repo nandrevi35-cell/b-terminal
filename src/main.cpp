@@ -1,4 +1,4 @@
-// Eclipse Terminal — terminal bash con motor de Konsole (KParts) y barra de símbolos.
+// b-terminal — terminal bash con motor de Konsole (KParts) y barra de símbolos.
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include <QApplication>
 #include <QWidget>
@@ -22,12 +22,17 @@
 #include <QJsonObject>
 #include <QJsonArray>
 #include <QStandardPaths>
+#include <QPluginLoader>
+#include <algorithm>
+#include <functional>
+#include <vector>
+#include <cstdio>
 #include <KPluginFactory>
 #include <KPluginMetaData>
 #include <KParts/ReadOnlyPart>
 #include <kde_terminal_interface.h>
 
-static const char *PROFILE = "Eclipse-bash";
+static const char *PROFILE = "b-terminal";
 
 struct Sym { QString label, insert, hint; };
 struct Group { QString name; std::vector<Sym> syms; };
@@ -35,12 +40,12 @@ struct Group { QString name; std::vector<Sym> syms; };
 // Símbolos por defecto (sin pistas de teclado) si no hay archivo de distribución.
 static const char *DEFAULT_LAYOUT = "{\"split\":3,\"groups\":[{\"name\":\"AGRUPAR\",\"symbols\":[\"(\",\")\",\"[\",\"]\",\"{\",\"}\",\"<\",\">\"]},{\"name\":\"SHELL\",\"symbols\":[\"|\",\"&\",\";\",\"!\",\"$\",\"#\",\"*\",\"?\",{\"label\":\"&&\",\"insert\":\" && \"},{\"label\":\"||\",\"insert\":\" || \"},{\"label\":\"2>&1\",\"insert\":\" 2>&1\"}]},{\"name\":\"RUTAS\",\"symbols\":[\"~\",\"/\",\"\\\\\",\".\",{\"label\":\"..\",\"insert\":\"../\"},\"_\",\"-\",\":\"]},{\"name\":\"TEXTO\",\"symbols\":[\"'\",\"\\\"\",\"`\",\"^\",\"@\",\"%\",\"=\",\"+\"]},{\"name\":\"ESPAÑOL\",\"symbols\":[\"ñ\",\"á\",\"é\",\"í\",\"ó\",\"ú\",\"ü\",\"¿\",\"¡\",\"°\",\"€\"]}]}";
 
-// Carga ~/.config/eclipse-terminal/symbols.json (o $ECLIPSE_TERM_SYMBOLS).
+// Carga ~/.config/b-terminal/symbols.json (o $B_TERMINAL_SYMBOLS).
 static std::vector<Group> loadGroups(int &split) {
   QByteArray data;
-  QString path = qEnvironmentVariable("ECLIPSE_TERM_SYMBOLS");
+  QString path = qEnvironmentVariable("B_TERMINAL_SYMBOLS");
   if (path.isEmpty())
-    path = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/eclipse-terminal/symbols.json";
+    path = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/b-terminal/symbols.json";
   QFile f(path);
   if (f.open(QIODevice::ReadOnly)) data = f.readAll();
   QJsonParseError err{};
@@ -67,24 +72,23 @@ static std::vector<Group> loadGroups(int &split) {
 }
 
 static const char *STYLE = R"(
-QWidget#root { background: #0c0a0a; }
-QWidget#symbar { background: qlineargradient(x1:0,y1:0,x2:0,y2:1, stop:0 #171112, stop:1 #100c0c);
-                 border-bottom: 1px solid #3a1416; }
-QWidget#group[sep="true"] { border-right: 1px solid #2c2020; }
-QLabel#glabel { color: #6e625a; font-size: 8pt; font-weight: bold; letter-spacing: 1px; padding: 0 4px 0 2px; }
-QPushButton#sym { background: #1d1717; color: #e6dccb; border: 1px solid #2c2020; border-radius: 5px;
-                  font-family: "MesloLGS Nerd Font Mono"; font-size: 11pt; font-weight: bold;
-                  min-height: 24px; padding: 0 5px; }
-QPushButton#sym:hover { background: #3a1416; border-color: #b3121b; color: #fff4e6; }
-QPushButton#sym:pressed { background: #8e0f16; }
-QTabWidget::pane { border: none; }
-QTabBar { background: #100c0c; }
-QTabBar::tab { background: #100c0c; color: #928679; padding: 5px 14px; border: none; }
-QTabBar::tab:selected { color: #e6dccb; border-bottom: 2px solid #d6252e; }
-QTabBar::close-button { subcontrol-position: right; }
-QPushButton#newtab { color: #d6252e; background: transparent; border: none; font-weight: bold; font-size: 14pt; padding: 0 10px; }
-QToolTip { background: #1a1414; color: #e6dccb; border: 1px solid #8e0f16; padding: 4px; }
+QWidget#symbar { border-bottom: 1px solid palette(mid); }
+QWidget#group[sep="true"] { border-right: 1px solid palette(mid); }
+QLabel#glabel { font-size: 8pt; font-weight: bold; padding: 0 4px 0 2px; }
+QPushButton#sym { font-family: monospace; font-size: 11pt; font-weight: bold; min-height: 24px; padding: 0 5px; }
+QPushButton#newtab { font-weight: bold; font-size: 13pt; padding: 0 10px; }
 )";
+
+// Carga el motor de Konsole. KDE 6 lo instala en kf6/parts/; KDE 5 (p. ej. Ubuntu 24.04) en la raíz de plugins.
+static KPluginFactory::Result<KParts::ReadOnlyPart> loadKonsolePart(QObject *parent) {
+#if QT_VERSION_MAJOR >= 6
+  QPluginLoader loader(QStringLiteral("kf6/parts/konsolepart"));
+#else
+  QPluginLoader loader(QStringLiteral("konsolepart"));
+  if (loader.fileName().isEmpty()) loader.setFileName(QStringLiteral("kf5/parts/konsolepart"));
+#endif
+  return KPluginFactory::instantiatePlugin<KParts::ReadOnlyPart>(KPluginMetaData(loader), parent, {});
+}
 
 class Window;
 
@@ -149,8 +153,8 @@ class Window : public QWidget {
 public:
   QString firstDir, firstCommand;
   Window() {
-    setObjectName("root"); setAttribute(Qt::WA_StyledBackground);
-    setWindowTitle("Eclipse Terminal"); setWindowIcon(QIcon::fromTheme("eclipse-terminal"));
+    setObjectName("root");
+    setWindowTitle("b-terminal"); setWindowIcon(QIcon::fromTheme("utilities-terminal"));
     resize(1180, 720);
     auto *v = new QVBoxLayout(this); v->setContentsMargins(0, 0, 0, 0); v->setSpacing(0);
     bar = new SymBar(this); v->addWidget(bar);
@@ -194,10 +198,9 @@ public:
       if (auto *ti = currentTerm()) dir = ti->currentWorkingDirectory();
       if (dir.isEmpty()) dir = firstDir.isEmpty() ? QDir::homePath() : firstDir;
     }
-    auto res = KPluginFactory::instantiatePlugin<KParts::ReadOnlyPart>(
-        KPluginMetaData(QStringLiteral("kf6/parts/konsolepart")), this, {});
+    auto res = loadKonsolePart(this);
     if (!res) {
-      QMessageBox::critical(this, "Eclipse Terminal", "No se pudo cargar el componente de Konsole:\n" + res.errorText);
+      QMessageBox::critical(this, "b-terminal", "No se pudo cargar el componente de Konsole:\n" + res.errorText);
       return;
     }
     KParts::ReadOnlyPart *part = res.plugin;
@@ -216,8 +219,12 @@ public:
     });
     int i = tabs->addTab(w, "bash"); tabs->setCurrentIndex(i);
 
-    // Sesión con el perfil Eclipse-bash (bash, fondo, imágenes sixel)
-    bool ok = QMetaObject::invokeMethod(part, "createSession", Q_ARG(QString, QString::fromLatin1(PROFILE)), Q_ARG(QString, dir));
+    // Sesión con el perfil b-terminal (bash)
+    // Se pasa la ruta completa del perfil: si Konsole no lo encuentra por nombre, se cae.
+    // Sin perfil instalado, se usa el predeterminado de Konsole.
+    const QString profile = QStandardPaths::locate(QStandardPaths::GenericDataLocation,
+                                                   QStringLiteral("konsole/%1.profile").arg(QLatin1String(PROFILE)));
+    bool ok = QMetaObject::invokeMethod(part, "createSession", Q_ARG(QString, profile), Q_ARG(QString, dir));
     auto *ti = qobject_cast<TerminalInterface *>(part);
     if (!ok && ti) ti->showShellInDir(dir);
     if (!firstCommand.isEmpty() && ti) { ti->sendInput(firstCommand + "\n"); firstCommand.clear(); }
@@ -232,7 +239,7 @@ public:
 
   void updateTitle() {
     QString t = tabs->tabText(tabs->currentIndex());
-    setWindowTitle(t.isEmpty() ? "Eclipse Terminal" : t + " — Eclipse Terminal");
+    setWindowTitle(t.isEmpty() ? "b-terminal" : t + " — b-terminal");
   }
 
 public Q_SLOTS:
@@ -250,14 +257,28 @@ private:
 
 int main(int argc, char **argv) {
   QApplication app(argc, argv);
-  app.setApplicationName("eclipse-terminal");
-  app.setApplicationDisplayName("Eclipse Terminal");
-  app.setDesktopFileName("eclipse-terminal");
+  app.setApplicationName("b-terminal");
+  app.setApplicationDisplayName("b-terminal");
+  app.setDesktopFileName("b-terminal");
   app.setStyleSheet(QString::fromUtf8(STYLE));
-  qputenv("ECLIPSE_TERM_WELCOME", "1");   // fastfetch al abrir cada pestaña
 
-  Window win;
   QStringList args = app.arguments(); args.removeFirst();
+  if (args.contains("--help") || args.contains("-h")) {
+    printf("b-terminal — terminal bash con barra de símbolos\n\n"
+           "  -w, --workdir DIR   abrir en esa carpeta\n"
+           "  -e COMANDO          ejecutar un comando al abrir\n"
+           "  --check             comprobar que el motor de Konsole funciona\n");
+    return 0;
+  }
+  if (args.contains("--check")) {   // diagnóstico: ¿carga el motor de Konsole?
+    auto res = loadKonsolePart(nullptr);
+    if (!res) { fprintf(stderr, "✗ No se pudo cargar el motor de Konsole: %s\n", qPrintable(res.errorText)); return 1; }
+    const bool term = qobject_cast<TerminalInterface *>(res.plugin) != nullptr;
+    printf("%s Motor de Konsole cargado (Qt %s)%s\n", term ? "✓" : "✗", qVersion(), term ? "" : " pero sin interfaz de terminal");
+    delete res.plugin;
+    return term ? 0 : 1;
+  }
+  Window win;
   for (int i = 0; i < args.size(); ++i) {
     const QString a = args[i];
     if ((a == "--workdir" || a == "-w" || a == "--working-directory") && i + 1 < args.size()) { win.firstDir = args[++i]; continue; }
